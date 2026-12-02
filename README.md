@@ -1,34 +1,34 @@
-### 📄 Plex Media Server (protection du service systemd)
+### 📄 Plex Media Server (protection of the systemd service)
 
-#### 🎯 Objectif
+#### 🎯 Objective
 
-Conserver **les mises à jour automatiques** du paquet `plexmediaserver` **tout en garantissant que le service reste fonctionnel** même si son fichier `systemd` est supprimé ou réinitialisé lors d’une mise à jour.
-
----
-
-#### ⚠️ Problème rencontré
-
-- Après un `apt update && apt full-upgrade`, Plex ne démarre plus.
-- Le fichier `/etc/systemd/system/plexmediaserver.service` avait été supprimé ou n’était plus valide.
-- Résultat : `systemctl status plexmediaserver` retournait une erreur de configuration (`bad-setting`).
+Keep **the automatic updates** of the `plexmediaserver` package **while guaranteeing that the service remains functional** even if its `systemd` file is deleted or reset during an update.
 
 ---
 
-#### ✅ Solution appliquée : override systemd
+#### ⚠️ Problem encountered
 
-Systemd permet de créer un fichier `override.conf` pour **personnaliser et pérenniser la configuration d’un service** sans modifier les fichiers du paquet.
+- After an `apt update && apt full-upgrade`, Plex does not start anymore.
+- The file `/etc/systemd/system/plexmediaserver.service` had been deleted or was not valid anymore.
+- Result: `systemctl status plexmediaserver` returned a configuration error (`bad-setting`).
 
 ---
 
-#### 🔧 Étapes réalisées
+#### ✅ Solution applied: systemd override
 
-1. **Création d’un override persistent :**
+Systemd allows creating an `override.conf` file to **customize and make permanent the configuration of a service** without modifying the files of the package.
+
+---
+
+#### 🔧 Steps performed
+
+1. **Creation of a persistent override:**
 
 ```bash
 systemctl edit plexmediaserver
 ```
 
-Puis contenu ajouté dans `override.conf` :
+Then content added in `override.conf`:
 
 ```ini
 [Service]
@@ -41,11 +41,11 @@ Restart=on-failure
 TimeoutStopSec=20
 ```
 
-> ✅ La directive `ExecStart=` vide annule celle du fichier d'origine, puis la vraie commande est redéfinie juste après.
+> ✅ The empty `ExecStart=` directive cancels the one of the original file, then the real command is redefined just after.
 
 ---
 
-2. **Recharge de systemd :**
+2. **Reload of systemd:**
 
 ```bash
 systemctl daemon-reexec
@@ -55,15 +55,15 @@ systemctl restart plexmediaserver
 
 ---
 
-#### ✅ Résultat
+#### ✅ Result
 
-- Plex fonctionne normalement ✅
-- Le service `plexmediaserver` est désormais **protégé contre toute modification de paquet `apt`** ✅
-- Les mises à jour futures du paquet `plexmediaserver` **sont conservées** (aucun `apt-mark hold`) ✅
+- Plex works normally ✅
+- The `plexmediaserver` service is now **protected against any modification of the `apt` package** ✅
+- The future updates of the `plexmediaserver` package **are kept** (no `apt-mark hold`) ✅
 
 ---
 
-#### 📌 Fichier override créé ici :
+#### 📌 Override file created here:
 
 ```
 /etc/systemd/system/plexmediaserver.service.d/override.conf
